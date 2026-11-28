@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     # A name of trip.extract.VARIANTS (a test checks the list). Chosen in S5 from
     # scripts/compare_prompts.py, measured on mistral-small-latest.
     extraction_variant: Literal["zero_shot", "few_shot", "cot", "structured"] = "few_shot"
+    # The eval judge. Different from the generator, to limit self-preference.
+    judge_model: str = "mistral-medium-latest"
     http_timeout_s: float = 5.0
     forecast_horizon_days: int = 16
     weather_cache_enabled: bool = True

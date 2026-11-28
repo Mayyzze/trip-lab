@@ -20,6 +20,7 @@ MIN_ITEMS_PER_TAG: dict[Tag, int] = {
     "two_cities": 2,
     "beyond_horizon": 2,
     "typo": 2,
+    "weather_down": 2,
 }
 MIN_ACTIVITIES_OR_BOTH = 3
 
@@ -28,9 +29,9 @@ def by_id(item: DatasetItem) -> str:
     return item.id
 
 
-def test_there_are_30_items_with_unique_ids():
-    assert len(ITEMS) == 30
-    assert len({item.id for item in ITEMS}) == 30
+def test_there_are_at_least_30_items_with_unique_ids():
+    assert len(ITEMS) >= 30
+    assert len({item.id for item in ITEMS}) == len(ITEMS)
 
 
 @pytest.mark.parametrize("item", ITEMS, ids=by_id)
@@ -44,6 +45,16 @@ def test_dates_come_in_ordered_pairs_from_today_on(item: DatasetItem):
 @pytest.mark.parametrize(("tag", "minimum"), MIN_ITEMS_PER_TAG.items())
 def test_each_tag_reaches_its_coverage_target(tag: Tag, minimum: int):
     assert sum(tag in item.tags for item in ITEMS) >= minimum
+
+
+@pytest.mark.skipif(
+    len(ITEMS) == 30, reason="the 8 hand-written S6 questions are not in the dataset yet"
+)
+def test_weather_failures_are_injected_in_enough_questions_and_every_language():
+    down = [item for item in ITEMS if "weather_down" in item.tags]
+
+    assert len(down) >= 6
+    assert {item.lang for item in down} == {"en", "fr", "it", "es"}
 
 
 def test_enough_questions_ask_for_activities():

@@ -14,7 +14,7 @@ import httpx
 from trip.cache import CachedWeather
 from trip.config import get_settings
 from trip.extract import Extraction
-from trip.models import DailyForecast, Evidence, Location
+from trip.models import Completion, DailyForecast, Evidence, Location
 from trip.ports import WeatherProvider
 from trip.rag import Hit
 from trip.services import TripService
@@ -57,7 +57,7 @@ class TimedWeather:
 class _UnusedLLM:
     """forecasts_for never talks to the LLM; fail loudly if that changes."""
 
-    async def write_answer(self, question: str, evidence: Evidence) -> str:
+    async def write_answer(self, question: str, evidence: Evidence) -> Completion:
         raise AssertionError("LLM must not be called in the bench")
 
 

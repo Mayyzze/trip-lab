@@ -15,6 +15,7 @@ Tag = Literal[
     "two_cities",
     "beyond_horizon",
     "typo",
+    "weather_down",  # the eval makes the forecast call fail
 ]
 
 

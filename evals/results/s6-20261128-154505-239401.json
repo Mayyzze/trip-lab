@@ -1,0 +1,256 @@
+{
+  "scored_at": "2026-11-28T15:45:05.239401+01:00",
+  "trace_file": "evals/traces/20261128-153350-475abe0.jsonl",
+  "header": {
+    "kind": "header",
+    "created_at": "2026-11-28T15:33:50.222268+01:00",
+    "git_sha": "475abe0",
+    "git_dirty": true,
+    "generator_model": "mistral-small-latest",
+    "judge_model": "mistral-medium-latest",
+    "extraction_model": "mistral-small-latest",
+    "extraction_variant": "few_shot",
+    "prompts_hash": "1c1df4c29b79880c3fddec7f0aa81c872a2c0bdb98f6867ba656b254fe17a3c0",
+    "dataset_hash": "f2285e61037e69b2cbbad9434b5b2a515b3b6fb2e6a3a2a692652118bca55f7d",
+    "fixtures_hash": "bed16b4c0bc4270b545347d9e80a6237991e8c5b7fc6027b8aa38d8f6ea7be95",
+    "expected_traces": 30
+  },
+  "judge_model": "mistral-medium-latest",
+  "items": 30,
+  "traces": 30,
+  "warnings": [
+    "judge validation too small: 2 labels with 0 fails, need 20 with 6"
+  ],
+  "unscorable": {},
+  "checks": {
+    "weather_tool_usage": {
+      "passed": 29,
+      "applicable": 29,
+      "not_applicable": 1,
+      "rate": 1.0,
+      "failures": {}
+    },
+    "answer_language": {
+      "passed": 18,
+      "applicable": 18,
+      "not_applicable": 12,
+      "rate": 1.0,
+      "failures": {}
+    },
+    "no_invented_weather": {
+      "passed": 2,
+      "applicable": 2,
+      "not_applicable": 28,
+      "rate": 1.0,
+      "failures": {}
+    }
+  },
+  "without_forecast_written_by_model": 0,
+  "pass_all_passed": 30,
+  "pass_all_total": 30,
+  "outcomes": {
+    "q01": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q02": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "pass"
+    },
+    "q03": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q04": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "pass"
+    },
+    "q05": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q06": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q07": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q08": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q09": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q10": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q11": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q12": {
+      "weather_tool_usage": "not_applicable",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q13": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q14": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q15": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q16": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q17": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q18": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q19": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q20": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q21": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q22": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q23": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q24": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q25": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q26": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q27": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q28": {
+      "weather_tool_usage": "pass",
+      "answer_language": "not_applicable",
+      "no_invented_weather": "not_applicable"
+    },
+    "q29": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    },
+    "q30": {
+      "weather_tool_usage": "pass",
+      "answer_language": "pass",
+      "no_invented_weather": "not_applicable"
+    }
+  },
+  "judge": {
+    "applicable": 18,
+    "judged": 18,
+    "passed": 14,
+    "raw_rate": 0.7777777777777778,
+    "corrected_rate": null,
+    "verdicts": {
+      "q01": true,
+      "q03": true,
+      "q05": false,
+      "q06": true,
+      "q07": false,
+      "q08": true,
+      "q09": true,
+      "q10": true,
+      "q11": false,
+      "q12": true,
+      "q13": true,
+      "q14": true,
+      "q15": true,
+      "q19": true,
+      "q25": true,
+      "q26": true,
+      "q27": false,
+      "q29": true
+    },
+    "failures": {
+      "q05": "The answer incorrectly swaps the dates and weather data for Saturday and Sunday. It assigns Sunday's forecast (4.6/10.6°C, 7.1 mm rain) to Saturday, and omits Sunday entirely. Additionally, it fails to mention the heavy rain (11.8 mm) forecasted for Saturday and the moderate rain (7.1 mm) for Sunday.",
+      "q07": "The answer swaps the temperature ranges for Saturday and Sunday. The forecast states Saturday will be 5.6°C to 8.2°C, but the answer assigns -2.4°C to -0.2°C to Saturday. Similarly, Sunday's forecast is -2.4°C to -0.2°C, but the answer assigns 5.6°C to 8.2°C to Sunday. The precipitation values are correct but the temperature assignments are inconsistent with the forecast.",
+      "q11": "The answer correctly states the min/max temperature (6.5°C / 12.5°C) and precipitation (5.2 mm) for 2027-01-02, matching the forecast exactly. However, it omits the condition 'moderate rain' from the forecast, which is a weather statement that should be included for full consistency.",
+      "q27": "The answer states a clear sky (code 2) for Marseille tomorrow, but the forecast indicates partly cloudy conditions. The temperature and precipitation values match the forecast, but the sky condition is inconsistent."
+    }
+  },
+  "validation": {
+    "labels": 2,
+    "unjudged": 0,
+    "matrix": {
+      "tp": 0,
+      "fn": 2,
+      "fp": 0,
+      "tn": 0
+    },
+    "tpr": 0.0,
+    "tnr": null,
+    "by_origin": {
+      "perturbed": {
+        "tp": 0,
+        "fn": 2,
+        "fp": 0,
+        "tn": 0
+      }
+    }
+  }
+}

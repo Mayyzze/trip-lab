@@ -135,7 +135,8 @@ def l2_normalise(vectors: npt.ArrayLike) -> npt.NDArray[np.float32]:
     """Vectors (last axis) scaled to unit length, as float32. A zero vector stays zero."""
     array = np.asarray(vectors, dtype=np.float32)
     norms = np.linalg.norm(array, axis=-1, keepdims=True)
-    return array / np.where(norms == 0, 1, norms)
+    unit = array / np.where(norms == 0, 1, norms)
+    return unit.astype(np.float32, copy=False)  # the numpy stubs widen it to float64
 
 
 @dataclass(frozen=True, eq=False)  # comparing arrays with == is ambiguous

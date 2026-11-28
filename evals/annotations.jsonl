@@ -1,0 +1,30 @@
+{"run":"20261128-153350-475abe0.jsonl","id":"q01","passed":true,"note":"good"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q02","passed":false,"note":"failed, weatherUnavailble"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q03","passed":false,"note":"The weather information could benefit from heavy rain and clear sky data given by the weather provider"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q04","passed":true,"note":"Florence is an ambiguous city, expected"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q05","passed":false,"note":"No data for sunday even if there are available"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q06","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q07","passed":false,"note":"inverted temperature between saturday and sunday"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q08","passed":true,"note":"Text is too long for a simple query, should be more straightforward"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q09","passed":true,"note":"good"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q10","passed":true,"note":"could add what day it will be (friday)"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q11","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q12","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q13","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q14","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q15","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q16","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q17","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q18","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q19","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q20","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q21","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q22","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q23","passed":false,"note":"The date is in the future : 2027-01-15 but it's too far (no data). Error message is not good"}
+{"run":"20261128-153350-475abe0.jsonl","id":"q24","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q25","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q26","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q27","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q28","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q29","passed":true,"note":""}
+{"run":"20261128-153350-475abe0.jsonl","id":"q30","passed":true,"note":""}

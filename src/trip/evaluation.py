@@ -195,7 +195,7 @@ def exact_by_tag(
 ) -> dict[str, tuple[int, dict[str, int]]]:
     """tag -> (number of questions with it, variant -> number of exact matches among them)."""
     matches = exact_matches(traces)
-    table = {}
+    table: dict[str, tuple[int, dict[str, int]]] = {}
     for tag in sorted({tag for item in items for tag in item.tags}):
         tagged = [item.id for item in items if tag in item.tags]
         scores = {v: sum(found.get(i, False) for i in tagged) for v, found in matches.items()}

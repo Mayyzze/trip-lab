@@ -20,8 +20,11 @@ class FakeChat:
 
     async def complete_async(self, **request: Any) -> SimpleNamespace:
         self.requests.append(request)
-        message = SimpleNamespace(content="An answer.")
-        return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+        choice = SimpleNamespace(
+            message=SimpleNamespace(content="An answer."), finish_reason="stop"
+        )
+        usage = SimpleNamespace(prompt_tokens=30, completion_tokens=5)
+        return SimpleNamespace(choices=[choice], usage=usage)
 
 
 def make_llm(chat: FakeChat) -> MistralLLM:

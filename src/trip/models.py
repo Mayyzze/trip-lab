@@ -102,6 +102,32 @@ class Completion:
 
 
 @dataclass(frozen=True)
+class WeatherOutcome:
+    """What happened to the forecast lookup of one turn."""
+
+    status: Literal["ok", "failed", "skipped"]  # skipped: nothing was looked up
+    location: Location | None = None
+    forecasts: tuple[DailyForecast, ...] = ()
+    error_type: str | None = None  # class name of the error when status is "failed"
+
+
+@dataclass(frozen=True)
+class TurnResult:
+    """One question and every step that led to its answer, or to the error that stopped it."""
+
+    question: str
+    today: date
+    parsed: ParsedQuestion | None = None
+    weather: WeatherOutcome = WeatherOutcome("skipped")
+    chunk_ids: tuple[str, ...] = ()
+    answer: str | None = None  # None exactly when `error` is set
+    extraction: Completion | None = None
+    generation: Completion | None = None  # None when code wrote the answer, or there is none
+    # The exception itself, so that a caller keeps its details (e.g. the ambiguous candidates).
+    error: TripError | None = None
+
+
+@dataclass(frozen=True)
 class Evidence:
     """What an answer may rely on, all gathered by code."""
 

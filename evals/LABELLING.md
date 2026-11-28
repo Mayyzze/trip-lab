@@ -41,6 +41,7 @@ checking every label again.
 | `two_cities` | the question names two cities |
 | `beyond_horizon` | the dates start after the last forecast day (today + 15) |
 | `typo` | the question contains spelling mistakes |
+| `weather_down` | the S6 eval makes the forecast call fail for this question |
 
 No question reuses a city given as an example in the rules for the behaviour that example shows:
 the prompt would contain the answer.

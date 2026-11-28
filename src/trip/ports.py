@@ -10,10 +10,10 @@ if TYPE_CHECKING:  # rag.py imports this module
 
 
 class LLMClient(Protocol):
-    async def write_answer(self, question: str, evidence: Evidence) -> str:
+    async def write_answer(self, question: str, evidence: Evidence) -> Completion:
         """Write the answer to `question` using only the evidence.
 
-        Raises TripError if no usable answer is produced.
+        Raises LLMUnavailable if no reply can be obtained, TripError if the reply is empty.
         """
         ...
 

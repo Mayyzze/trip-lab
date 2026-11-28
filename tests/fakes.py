@@ -101,9 +101,9 @@ class FakeLLM:
             raise AssertionError("FakeLLM.extract called but nothing was configured")
         return Extraction(self._parsed, completion(self._parsed.model_dump_json()))
 
-    async def write_answer(self, question: str, evidence: Evidence) -> str:
+    async def write_answer(self, question: str, evidence: Evidence) -> Completion:
         self.written.append((question, evidence))
-        return self._answer
+        return completion(self._answer)
 
 class FakeGuides:
     """Returns the chunks of the requested city slug, or raises `error`."""

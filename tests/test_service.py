@@ -12,8 +12,11 @@ from trip.models import (
     Location,
     ParsedQuestion,
     TripError,
+    WeatherOutcome,
+    WeatherUnavailable,
 )
-from trip.services import TripService
+from trip.rag import Chunk
+from trip.services import NO_FORECAST, TripService
 
 from .fakes import FakeGuides, FakeLLM, FakeWeather, completion
 
@@ -168,3 +171,73 @@ async def test_region_named_by_the_user_resolves_the_namesake():
     await make_service(weather, llm).answer("What's the weather in Paris, Texas?")
 
     assert forecast_location(llm) == PARIS_TX
+
+
+async def test_run_reports_every_step_of_a_turn():
+    forecasts = forecasts_for(day(1), day(2))
+    weather = FakeWeather({"Lisbon": [LISBON]}, forecasts)
+    parsed = ParsedQuestion(city="Lisbon", start=day(1), end=day(2), topic="both")
+    llm = FakeLLM(parsed, answer="Sail [lisbon#1].")
+    guides = FakeGuides(Chunk("lisbon#1", "lisbon", "Do", "Sail."))
+    service = TripService(
+        weather, llm, extractor=llm, guides=guides,
+        today=lambda: TODAY, horizon_days=HORIZON_DAYS, top_k=4,
+    )
+
+    turn = await service.run(QUESTION)
+
+    assert (turn.question, turn.today, turn.parsed) == (QUESTION, TODAY, parsed)
+    assert turn.weather == WeatherOutcome("ok", location=LISBON, forecasts=tuple(forecasts))
+    assert turn.chunk_ids == ("lisbon#1",)
+    assert turn.answer == "Sail [lisbon#1]."
+    assert turn.extraction is not None and turn.generation is not None
+    assert turn.generation.text == turn.answer
+    assert turn.error is None
+
+
+async def test_run_keeps_the_model_text_apart_from_the_notes():
+    weather = FakeWeather({}, failing=frozenset({"Lisbon"}))
+    parsed = ParsedQuestion(city="Lisbon", start=day(1), end=day(1), topic="both")
+    llm = FakeLLM(parsed, answer="Sail [lisbon#1].")
+    service = TripService(
+        weather, llm, extractor=llm, guides=FakeGuides(Chunk("lisbon#1", "lisbon", "Do", "Sail.")),
+        today=lambda: TODAY, horizon_days=HORIZON_DAYS, top_k=4,
+    )
+
+    turn = await service.run(QUESTION)
+
+    assert turn.weather == WeatherOutcome("failed", error_type="WeatherUnavailable")
+    assert turn.generation is not None and turn.generation.text == "Sail [lisbon#1]."
+    assert turn.answer == f"Sail [lisbon#1].\n\n{NO_FORECAST}"
+
+
+async def test_run_returns_the_error_with_the_steps_done_before_it():
+    llm = FakeLLM(ask("Lisbon", day(1), day(2)))
+    service = make_service(FakeWeather({}, failing=frozenset({"Lisbon"})), llm)
+
+    turn = await service.run(QUESTION)
+
+    assert isinstance(turn.error, WeatherUnavailable)
+    assert turn.weather.status == "failed"
+    assert turn.parsed is not None and turn.extraction is not None
+    assert turn.answer is None and turn.generation is None
+
+
+async def test_run_skips_the_weather_when_it_stops_before_the_lookup():
+    llm = FakeLLM(ask("Lisbon", day(40), day(40)))
+
+    turn = await make_service(FakeWeather(), llm).run(QUESTION)
+
+    assert isinstance(turn.error, InvalidTripDates)
+    assert turn.weather == WeatherOutcome("skipped")
+
+
+async def test_run_lets_an_unexpected_error_through():
+    class Broken(FakeWeather):
+        async def geocode(self, city: str) -> list[Location]:
+            raise RuntimeError("bug")
+
+    llm = FakeLLM(ask("Lisbon", day(1), day(1)))
+
+    with pytest.raises(ExceptionGroup):
+        await make_service(Broken(), llm).run(QUESTION)

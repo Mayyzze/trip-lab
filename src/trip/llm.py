@@ -95,7 +95,9 @@ class MistralLLM:
             # What chat.parse_async sends. Parsing is left to the caller: parse_async raises on a
             # truncated reply and loses its token counts and finish reason.
             request["response_format"] = response_format_from_pydantic_model(response_schema)
+        return await self._chat(request)
 
+    async def _chat(self, request: dict[str, Any]) -> Completion:
         attempts = 0
         latency_s = 0.0
 
@@ -127,7 +129,7 @@ class MistralLLM:
             retries=attempts - 1,
         )
 
-    async def write_answer(self, question: str, evidence: Evidence) -> str:
+    async def write_answer(self, question: str, evidence: Evidence) -> Completion:
         forecast = "not available"
         if evidence.forecast:
             loc, days = evidence.forecast
@@ -139,16 +141,16 @@ class MistralLLM:
         if evidence.sources:
             prompt += f"\n\nSources:\n{format_sources(evidence.sources)}"
 
-        res = await self.client.chat.complete_async(
-            model=self.settings.mistral_model,
-            messages=[
-                {"role": "system", "content": GUIDE_PROMPT if evidence.sources else WEATHER_PROMPT},
-                {"role": "user", "content": prompt},
-            ],
-            temperature=0.3,
-            max_tokens=700 if evidence.sources else 400,
-        )
-        content = res.choices[0].message.content if res.choices else None # type: ignore
-        if not isinstance(content, str) or not content.strip():  # content can also be a list of chunks
+        messages: list[Message] = [
+            {"role": "system", "content": GUIDE_PROMPT if evidence.sources else WEATHER_PROMPT},
+            {"role": "user", "content": prompt},
+        ]
+        completion = await self._chat({
+            "model": self.settings.mistral_model,
+            "messages": messages,
+            "temperature": 0.3,
+            "max_tokens": 700 if evidence.sources else 400,
+        })
+        if not completion.text.strip():
             raise TripError("the model returned an empty answer")
-        return content
+        return completion

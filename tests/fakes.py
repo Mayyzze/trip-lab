@@ -9,12 +9,15 @@ from pydantic import BaseModel
 
 from trip.extract import Extraction
 from trip.models import (
+    AgentMessage,
+    AssistantTurn,
     Completion,
     DailyForecast,
     Evidence,
     Location,
     Message,
     ParsedQuestion,
+    ToolSpec,
     WeatherUnavailable,
 )
 from trip.rag import Chunk, Hit
@@ -104,6 +107,40 @@ class FakeLLM:
     async def write_answer(self, question: str, evidence: Evidence) -> Completion:
         self.written.append((question, evidence))
         return completion(self._answer)
+
+    async def chat_with_tools(
+        self, messages: list[AgentMessage], tools: list[ToolSpec], *, max_tokens: int
+    ) -> AssistantTurn:
+        raise AssertionError("FakeLLM does not call tools: use ScriptedLLM")
+
+
+@dataclass(frozen=True)
+class ToolRequest:
+    messages: list[AgentMessage]
+    tools: list[ToolSpec]
+    max_tokens: int
+
+
+class ScriptedLLM:
+    """Plays the given turns in order, and records what the agent sent for each of them."""
+
+    def __init__(self, turns: list[AssistantTurn]) -> None:
+        self._turns = list(turns)
+        self.requests: list[ToolRequest] = []
+
+    async def chat_with_tools(
+        self, messages: list[AgentMessage], tools: list[ToolSpec], *, max_tokens: int
+    ) -> AssistantTurn:
+        # Copied: the agent keeps appending to its own list after the call.
+        self.requests.append(ToolRequest(list(messages), list(tools), max_tokens))
+        if len(self.requests) > len(self._turns):
+            raise AssertionError(
+                f"the agent asked for turn {len(self.requests)}, only {len(self._turns)} scripted"
+            )
+        return self._turns[len(self.requests) - 1]
+
+    async def write_answer(self, question: str, evidence: Evidence) -> Completion:
+        raise AssertionError("the agent must not call write_answer")
 
 class FakeGuides:
     """Returns the chunks of the requested city slug, or raises `error`."""

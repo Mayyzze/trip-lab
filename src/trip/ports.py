@@ -3,7 +3,16 @@ from typing import TYPE_CHECKING, Protocol
 
 from pydantic import BaseModel
 
-from trip.models import Completion, DailyForecast, Evidence, Location, Message
+from trip.models import (
+    AgentMessage,
+    AssistantTurn,
+    Completion,
+    DailyForecast,
+    Evidence,
+    Location,
+    Message,
+    ToolSpec,
+)
 
 if TYPE_CHECKING:  # rag.py imports this module
     from trip.rag import Hit
@@ -14,6 +23,16 @@ class LLMClient(Protocol):
         """Write the answer to `question` using only the evidence.
 
         Raises LLMUnavailable if no reply can be obtained, TripError if the reply is empty.
+        """
+        ...
+
+    async def chat_with_tools(
+        self, messages: list[AgentMessage], tools: list[ToolSpec], *, max_tokens: int
+    ) -> AssistantTurn:
+        """The model's next turn: either text, or calls to some of `tools`.
+
+        The arguments of a call are returned as the model wrote them, without any validation.
+        Raises LLMUnavailable if no reply can be obtained.
         """
         ...
 

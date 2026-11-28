@@ -25,6 +25,10 @@ class Fixtures(BaseModel):
     forecasts: dict[str, list[DailyForecast]]  # normalised location name -> one entry per day
 
 
+# How far from a recorded location coordinates may fall (about 10 km): a model rounds them.
+COORDINATE_TOLERANCE_DEG = 0.1
+
+
 class FixtureWeather:
     """WeatherProvider backed by recorded locations and synthetic forecasts."""
 
@@ -47,11 +51,26 @@ class FixtureWeather:
             raise FixtureMissing(f"no location fixture for {city!r}") from None
 
     async def get_forecast(self, loc: Location, start: date, end: date) -> list[DailyForecast]:
-        known = self._days.get(normalise(loc.name), {})
+        # The agent's forecast tool only has coordinates, hence a location without a name.
+        name = loc.name or self._name_at(loc.lat, loc.lon)
+        known = self._days.get(normalise(name), {})
         days = [start + timedelta(days=n) for n in range((end - start).days + 1)]
         if missing := [day for day in days if day not in known]:
-            raise FixtureMissing(f"no forecast fixture for {loc.name!r} on {missing[0]}")
+            asked = name or f"{loc.lat}, {loc.lon}"
+            raise FixtureMissing(f"no forecast fixture for {asked!r} on {missing[0]}")
         return [known[day] for day in days]
+
+    def _name_at(self, lat: float, lon: float) -> str:
+        """The name of the nearest recorded location within the tolerance, else ""."""
+
+        def distance(loc: Location) -> float:
+            return max(abs(loc.lat - lat), abs(loc.lon - lon))
+
+        recorded = [loc for found in self._locations.values() for loc in found]
+        nearest = min(recorded, key=distance, default=None)
+        if nearest is None or distance(nearest) > COORDINATE_TOLERANCE_DEG:
+            return ""
+        return nearest.name
 
 
 class FaultInjectingWeather:

@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from typing import Literal, TypedDict
+from typing import Any, Literal, TypedDict
 
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
@@ -87,6 +87,69 @@ class ParsedQuestion(BaseModel):
 class Message(TypedDict):
     role: Literal["system", "user", "assistant"]
     content: str
+
+
+@dataclass(frozen=True)
+class ToolSpec:
+    """A tool as the model sees it."""
+
+    name: str
+    description: str
+    parameters: dict[str, Any]  # JSON schema of the arguments
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    id: str
+    name: str
+    arguments: str  # raw JSON as the model wrote it: untrusted, not parsed yet
+
+
+# The conversation of a tool-calling run. Separate from Message, which cannot carry tool calls.
+@dataclass(frozen=True)
+class SystemMessage:
+    content: str
+
+
+@dataclass(frozen=True)
+class UserMessage:
+    content: str
+
+
+@dataclass(frozen=True)
+class AssistantMessage:
+    content: str | None
+    tool_calls: tuple[ToolCall, ...] = ()
+
+
+@dataclass(frozen=True)
+class ToolMessage:
+    tool_call_id: str  # the ToolCall this answers
+    name: str
+    content: str
+
+
+type AgentMessage = SystemMessage | UserMessage | AssistantMessage | ToolMessage
+
+
+@dataclass(frozen=True)
+class Usage:
+    prompt_tokens: int
+    completion_tokens: int
+
+    @property
+    def total(self) -> int:
+        return self.prompt_tokens + self.completion_tokens
+
+
+@dataclass(frozen=True)
+class AssistantTurn:
+    """One reply of a model that may call tools."""
+
+    content: str | None
+    tool_calls: list[ToolCall]
+    usage: Usage
+    finish_reason: str
 
 
 @dataclass(frozen=True)

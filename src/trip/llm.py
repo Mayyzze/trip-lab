@@ -4,23 +4,33 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 from itertools import batched
-from typing import Any
+from typing import Any, assert_never
 
 import httpx2  # the HTTP library of the Mistral SDK: its network errors are httpx2 errors
 from mistralai.client import Mistral
 from mistralai.client.errors import MistralError, NoResponseError
-from mistralai.client.models import ChatCompletionResponse
+from mistralai.client.models import ChatCompletionResponse, TextChunk
+from mistralai.client.models import ToolCall as MistralToolCall
 from mistralai.extra.utils.response_format import response_format_from_pydantic_model
 from pydantic import BaseModel
 
 from trip.config import Settings
 from trip.models import (
+    AgentMessage,
+    AssistantMessage,
+    AssistantTurn,
     Completion,
     EmbeddingUnavailable,
     Evidence,
     LLMUnavailable,
     Message,
+    SystemMessage,
+    ToolCall,
+    ToolMessage,
+    ToolSpec,
     TripError,
+    Usage,
+    UserMessage,
 )
 from trip.prompts import GUIDE_PROMPT, WEATHER_PROMPT, format_sources
 from trip.retry import retry
@@ -34,6 +44,64 @@ def _is_transient(exc: Exception) -> bool:
     return isinstance(
         exc, httpx2.TimeoutException | httpx2.NetworkError | httpx2.RemoteProtocolError
     )
+
+
+def _to_mistral_message(message: AgentMessage) -> dict[str, Any]:
+    match message:
+        case SystemMessage(content):
+            return {"role": "system", "content": content}
+        case UserMessage(content):
+            return {"role": "user", "content": content}
+        case AssistantMessage(content, tool_calls):
+            sent: dict[str, Any] = {"role": "assistant", "content": content or ""}
+            if tool_calls:
+                sent["tool_calls"] = [
+                    {
+                        "id": call.id,
+                        "type": "function",
+                        "function": {"name": call.name, "arguments": call.arguments},
+                    }
+                    for call in tool_calls
+                ]
+            return sent
+        case ToolMessage(tool_call_id, name, content):
+            return {
+                "role": "tool",
+                "tool_call_id": tool_call_id,
+                "name": name,
+                "content": content,
+            }
+        case _:
+            assert_never(message)
+
+
+def _to_mistral_tool(spec: ToolSpec) -> dict[str, Any]:
+    return {
+        "type": "function",
+        "function": {
+            "name": spec.name,
+            "description": spec.description,
+            "parameters": spec.parameters,
+        },
+    }
+
+
+def _text_of(content: object) -> str | None:
+    """The text of a reply, which the API sends either as a string or as a list of chunks.
+
+    Chunks that are not text (reasoning, references) are left out. None if there is no text.
+    """
+    if isinstance(content, list):
+        return "".join(c.text for c in content if isinstance(c, TextChunk)) or None
+    return content if isinstance(content, str) and content else None
+
+
+def _from_mistral_call(call: MistralToolCall) -> ToolCall:
+    arguments = call.function.arguments
+    # The SDK also allows an object: back to text, so that validation has a single entry point.
+    if not isinstance(arguments, str):
+        arguments = json.dumps(arguments, ensure_ascii=False)
+    return ToolCall(id=call.id or "", name=call.function.name, arguments=arguments)
 
 
 class MistralEmbedder:
@@ -97,7 +165,53 @@ class MistralLLM:
             request["response_format"] = response_format_from_pydantic_model(response_schema)
         return await self._chat(request)
 
+    async def chat_with_tools(
+        self, messages: list[AgentMessage], tools: list[ToolSpec], *, max_tokens: int
+    ) -> AssistantTurn:
+        res, _, _ = await self._send({
+            "model": self.settings.agent_model,
+            "messages": [_to_mistral_message(m) for m in messages],
+            "tools": [_to_mistral_tool(t) for t in tools],
+            "tool_choice": "auto",
+            # Several independent calls in one turn save model round trips, hence tokens. The
+            # agent still executes them one after the other.
+            "parallel_tool_calls": True,
+            "temperature": 0,
+            "top_p": 1,
+            "max_tokens": max_tokens,
+        })
+        choice = res.choices[0]
+        content = choice.message.content if choice.message else None
+        calls = choice.message.tool_calls if choice.message else None
+        text = _text_of(content)
+        if text is None and not calls:
+            shape = [type(c).__name__ for c in content] if isinstance(content, list) else content
+            logger.warning("reply with neither text nor tool call, content: %r", shape)
+        return AssistantTurn(
+            content=text,
+            tool_calls=[_from_mistral_call(c) for c in calls or []],
+            usage=Usage(
+                prompt_tokens=res.usage.prompt_tokens or 0,
+                completion_tokens=res.usage.completion_tokens or 0,
+            ),
+            finish_reason=str(choice.finish_reason),
+        )
+
     async def _chat(self, request: dict[str, Any]) -> Completion:
+        res, latency_s, retries = await self._send(request)
+        choice = res.choices[0]
+        content = choice.message.content if choice.message else None
+        return Completion(
+            text=content if isinstance(content, str) else "",
+            prompt_tokens=res.usage.prompt_tokens or 0,
+            completion_tokens=res.usage.completion_tokens or 0,
+            finish_reason=str(choice.finish_reason),
+            latency_s=latency_s,
+            retries=retries,
+        )
+
+    async def _send(self, request: dict[str, Any]) -> tuple[ChatCompletionResponse, float, int]:
+        """A response with at least one choice, its latency and the number of retries."""
         attempts = 0
         latency_s = 0.0
 
@@ -117,17 +231,7 @@ class MistralLLM:
             raise LLMUnavailable("language model unavailable") from exc
         if not res.choices:
             raise LLMUnavailable("the model returned no choice")
-
-        choice = res.choices[0]
-        content = choice.message.content if choice.message else None
-        return Completion(
-            text=content if isinstance(content, str) else "",
-            prompt_tokens=res.usage.prompt_tokens or 0,
-            completion_tokens=res.usage.completion_tokens or 0,
-            finish_reason=str(choice.finish_reason),
-            latency_s=latency_s,
-            retries=attempts - 1,
-        )
+        return res, latency_s, attempts - 1
 
     async def write_answer(self, question: str, evidence: Evidence) -> Completion:
         forecast = "not available"
